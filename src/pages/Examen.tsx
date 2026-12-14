@@ -1,8 +1,9 @@
 import QuestionImages from "../components/QuestionImages";
 import QuestionBankLoader from "../components/QuestionBankLoader";
+import ConfirmDialog from "../components/ConfirmDialog";
 import { useUiLanguage } from "../uiLanguage";
 import { useEffect, useMemo, useState } from "react";
-import { useLocation, useSearchParams } from "react-router-dom";
+import { useBlocker, useLocation, useSearchParams } from "react-router-dom";
 
 import {
   pickRandomQuestions,
@@ -60,7 +61,7 @@ function formatHMS(totalSeconds: number) {
 }
 
 export default function Examen() {
-  const { state } = useLocation();
+  const { state, key } = useLocation();
 const [searchParams] = useSearchParams();
 const s = (state as ExamState) || {};
 
@@ -76,7 +77,7 @@ const examKey = atestatFromUrl === "ca-marfa" || atestatFromUrl === "sofer-taxi"
 
 const language = searchParams.get("limba") === "en" ? "en" : "ro";
 const config = examConfigs[examKey];
-return <QuestionBankLoader key={`${examKey}-${language}`} category={examKey} language={language} minimum={config.total}>
+return <QuestionBankLoader key={`${key}-${examKey}-${language}`} category={examKey} language={language} minimum={config.total}>
   {(bank) => <ExamSession config={{ ...config, bank }} candidate={s} />}
 </QuestionBankLoader>;
 }
@@ -113,6 +114,7 @@ const [selectedQuestions] = useState(() => {
 
   const [savedAnswers, setSavedAnswers] = useState<SavedAnswers>({});
   const [finished, setFinished] = useState(false);
+  const [confirmation, setConfirmation] = useState<"save" | "finish" | null>(null);
   const status = useMemo(() => Object.fromEntries(
     selectedQuestions.map((question, index) => {
       const answer = savedAnswers[index + 1];
@@ -136,6 +138,21 @@ const [selectedQuestions] = useState(() => {
   );
 
   const complete = finished || remaining === 0 || secondsLeft === 0;
+  const blocker = useBlocker(!complete);
+
+  useEffect(() => {
+    if (complete && blocker.state === "blocked") blocker.reset();
+  }, [complete, blocker]);
+
+  useEffect(() => {
+    if (complete) return;
+    const warn = (event: BeforeUnloadEvent) => {
+      event.preventDefault();
+      event.returnValue = "";
+    };
+    window.addEventListener("beforeunload", warn);
+    return () => window.removeEventListener("beforeunload", warn);
+  }, [complete]);
 
   useEffect(() => {
     if (complete) return;
@@ -164,11 +181,6 @@ const [selectedQuestions] = useState(() => {
  if (!selected || secondsLeft === 0) return;
   if (status[currentQuestion] !== "unanswered") return;
 
-  const ok = window.confirm(
-    t("Salvam raspunsul dat ? Dupa salvare nu veti mai putea accesa aceasta intrebare.")
-  );
-  if (!ok) return;
-
   setSavedAnswers((prev) => ({
     ...prev,
     [currentQuestion]: selected,
@@ -188,8 +200,7 @@ const [selectedQuestions] = useState(() => {
   };
 
   const handleFinish = () => {
-    if (remaining > 0 && !window.confirm(t("Finalizezi examenul? Răspunsurile nesalvate vor fi considerate fără răspuns."))) return;
-    setFinished(true);
+    setConfirmation("finish");
   };
 
   if (complete) {
@@ -198,6 +209,21 @@ const [selectedQuestions] = useState(() => {
 
 return (
   <div className="min-h-screen w-full bg-[#5aa9e6] flex items-center justify-center py-3">
+    {blocker.state === "blocked" ? <ConfirmDialog
+      message={t("Ești sigur că vrei să ieși? Vei pierde progresul actual.")}
+      onCancel={() => blocker.reset()}
+      onConfirm={() => blocker.proceed()}
+    /> : confirmation && <ConfirmDialog
+      message={t(confirmation === "save"
+        ? "Salvam raspunsul dat ? Dupa salvare nu veti mai putea accesa aceasta intrebare."
+        : "Finalizezi examenul? Răspunsurile nesalvate vor fi considerate fără răspuns.")}
+      onCancel={() => setConfirmation(null)}
+      onConfirm={() => {
+        setConfirmation(null);
+        if (confirmation === "save") handleSave();
+        else setFinished(true);
+      }}
+    />}
     {/* CONTAINER PRINCIPAL */}
     <div
       className="
@@ -283,7 +309,7 @@ return (
             </div>
 
             {/* ÎNTREBARE */}
-            <div className="border-2 border-[#777777] rounded-[4px] bg-[#E2E2E2] px-3 py-2 text-[12px] md:text-[14px] text-black leading-snug !font-normal">
+            <div className="border-2 border-[#777777] rounded-[4px] bg-[#E2E2E2] min-w-0 shrink-0 [overflow-wrap:anywhere] px-3 py-3 text-[18px] md:text-[20px] text-black leading-relaxed !font-normal">
               {current?.text || t("Intrebare indisponibila.")}
               <QuestionImages images={current?.images} />
             </div>
@@ -292,18 +318,18 @@ return (
 
             {/* RĂSPUNSURI */}
             <div className="border-2 border-[#777777] rounded-[4px] bg-[#E2E2E2] px-3 py-2 h-auto">
-              <div className="space-y-2 text-[11px] md:text-[12px] text-black leading-snug">
+              <div className="space-y-3 text-[16px] md:text-[18px] text-black leading-relaxed [overflow-wrap:anywhere]">
                 {answers.map((a) => (
-                  <label key={a.key} className="flex gap-2">
+                  <label key={a.key} className="flex items-start gap-3">
                     <input
                       type="radio"
                       name="r"
-                      className="mt-[2px]"
+                      className="mt-[6px] shrink-0"
                       disabled={secondsLeft === 0 || status[currentQuestion] !== "unanswered"}
                       checked={selected === a.key}
                       onChange={() => setSelected(a.key)}
                     />
-                    <span>{a.text}</span>
+                    <span className="min-w-0 flex-1">{a.text}</span>
                   </label>
                 ))}
               </div>
@@ -322,7 +348,7 @@ return (
             </button>
 
             <button
-              onClick={handleSave}
+              onClick={() => setConfirmation("save")}
               disabled={!selected || secondsLeft === 0 || status[currentQuestion] !== "unanswered"}
               className={`min-h-11 min-w-0 break-words rounded-lg px-1 py-3 sm:px-2 font-semibold transition ${
                 selected

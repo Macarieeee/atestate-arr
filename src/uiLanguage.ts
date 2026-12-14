@@ -1,6 +1,8 @@
 import { useSearchParams } from "react-router-dom";
 
 export const englishText = {
+  "Schimbă capitolul sau întrebarea": "Change chapter or question",
+  "Ești sigur că vrei să ieși? Vei pierde progresul actual.": "Are you sure you want to leave? You will lose your current progress.",
   "Înapoi la pagina principală": "Back to home",
   "ADMIS": "PASSED",
   "RESPINS": "FAILED",

@@ -4,6 +4,8 @@ import { useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import QuestionBankLoader from "../components/QuestionBankLoader";
 import type { QuestionItem } from "../data/questionTypes";
+import LearningSetup from "../components/LearningSetup";
+import { getBankLanguage } from "../data/questionBanks";
 
 type AnswerKey = "a" | "b" | "c" | "d";
 
@@ -11,16 +13,25 @@ export default function ToateIntrebarile() {
   const [searchParams] = useSearchParams();
   const atestat = searchParams.get("atestat") || "manager-taxi-inchiriere";
 
-  const language = searchParams.get("limba") === "en" ? "en" : "ro";
+  const language = getBankLanguage(atestat, searchParams.get("limba"));
   return <QuestionBankLoader key={`${atestat}-${language}`} category={atestat} language={language}>
-    {(questions) => <LearningSession questions={questions} />}
+    {(questions) => <LearningSetup questions={questions} category={atestat} language={language}>
+      {(session, onPosition, onConfigure) => <LearningSession questions={session.questions} initialIndex={session.index}
+        title={session.title} onPosition={onPosition} onConfigure={onConfigure} />}
+    </LearningSetup>}
   </QuestionBankLoader>;
 }
 
-function LearningSession({ questions }: { questions: QuestionItem[] }) {
+function LearningSession({ questions, initialIndex, title, onPosition, onConfigure }: {
+  questions: QuestionItem[];
+  initialIndex: number;
+  title: string;
+  onPosition: (question: QuestionItem) => void;
+  onConfigure: () => void;
+}) {
 
   const { t } = useUiLanguage();
-  const [index, setIndex] = useState(0);
+  const [index, setIndex] = useState(initialIndex);
   const [selected, setSelected] = useState<AnswerKey | null>(null);
   const [checked, setChecked] = useState(false);
 
@@ -32,6 +43,7 @@ function LearningSession({ questions }: { questions: QuestionItem[] }) {
   const onPrev = () => {
     if (index === 0) return;
     setIndex((p) => p - 1);
+    onPosition(questions[index - 1]);
     setSelected(null);
     setChecked(false);
   };
@@ -44,6 +56,7 @@ function LearningSession({ questions }: { questions: QuestionItem[] }) {
   const onNext = () => {
     if (index >= total - 1) return;
     setIndex((p) => p + 1);
+    onPosition(questions[index + 1]);
     setSelected(null);
     setChecked(false);
   };
@@ -66,7 +79,7 @@ function LearningSession({ questions }: { questions: QuestionItem[] }) {
       return "border border-green-600 bg-green-100 text-black";
     }
     if (selected === key && key !== q.correct) {
-      return "border border-red-800 bg-red-600 text-white";
+      return "border border-red-300 bg-red-100 text-red-900";
     }
     return "border border-[#bdbdbd] bg-white text-black opacity-80";
   };
@@ -87,7 +100,7 @@ function LearningSession({ questions }: { questions: QuestionItem[] }) {
           <div className="shrink-0 border-b border-[#bdbdbd] px-3 md:px-4 py-2">
             <div className="flex items-center justify-between gap-3">
               <div className="text-[12px] md:text-[13px] font-semibold text-black">
-                {t("Toate întrebările")} — {currentNo}/{total}
+                {title} — {currentNo}/{total}
               </div>
 
               <div className="text-[11px] md:text-[12px] text-black">
@@ -106,13 +119,16 @@ function LearningSession({ questions }: { questions: QuestionItem[] }) {
                 )}
               </div>
             </div>
+            <button type="button" onClick={onConfigure} className="mt-2 text-sm font-semibold text-[#083b66] underline underline-offset-4">
+              {t("Schimbă capitolul sau întrebarea")}
+            </button>
           </div>
 
           {/* CONTENT (fills) */}
           <div className="flex-1 min-h-0 overflow-y-auto px-3 md:px-4 py-3">
             <div className="min-h-full flex flex-col gap-2">
               {/* ÎNTREBARE */}
-              <div className="border border-[#bdbdbd] bg-white px-3 py-2 text-[12px] md:text-[14px] text-black leading-snug">
+              <div className="border border-[#bdbdbd] bg-white min-w-0 shrink-0 [overflow-wrap:anywhere] px-3 py-3 text-[18px] md:text-[20px] text-black leading-relaxed">
                 {q?.text || t("Întrebare indisponibilă.")}
                 <QuestionImages images={q?.images} />
               </div>
@@ -123,7 +139,7 @@ function LearningSession({ questions }: { questions: QuestionItem[] }) {
 
               {/* RĂSPUNSURI (umple restul, fără scroll) */}
               <div className="border border-[#bdbdbd] bg-white px-3 py-2 flex-1 shrink-0">
-                <div className="space-y-2 text-[11px] md:text-[12px] text-black leading-snug">
+                <div className="space-y-3 text-[16px] md:text-[18px] text-black leading-relaxed [overflow-wrap:anywhere]">
                   {q.answers.map((a) => (
                     <button
                       key={a.key}
@@ -131,7 +147,7 @@ function LearningSession({ questions }: { questions: QuestionItem[] }) {
                       disabled={checked}
                       onClick={() => setSelected(a.key)}
                       className={[
-                        "w-full text-left rounded-md px-3 py-2 transition duration-300 ease-in-out",
+                        "w-full min-w-0 whitespace-normal text-left rounded-md px-3 py-3 transition duration-300 ease-in-out",
                         optionClass(a.key),
                         checked ? "cursor-default" : "cursor-pointer",
                       ].join(" ")}
