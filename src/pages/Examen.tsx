@@ -24,7 +24,7 @@ type AnswerKey = "a" | "b" | "c" | "d";
 
 const examConfigs = {
   "ca-marfa": {
-    title: "CA Marfă",
+    title: "CPP / CPC Marfa",
     total: 30,
     passMark: examPassMarks["ca-marfa"],
     seconds: 30 * 60,
@@ -68,7 +68,7 @@ const s = (state as ExamState) || {};
 const atestatFromUrl = searchParams.get("atestat");
 const examKey = atestatFromUrl === "ca-marfa" || atestatFromUrl === "sofer-taxi" || atestatFromUrl === "sofer-inchiriere" || atestatFromUrl === "manager-taxi-inchiriere"
   ? atestatFromUrl
-  : s.atestat === "CA Marfă" ? "ca-marfa"
+  : s.atestat === "CPP / CPC Marfa" ? "ca-marfa"
   : s.atestat === "Sofer TAXI" || s.atestat === "Șofer TAXI"
     ? "sofer-taxi"
     : s.atestat === "Sofer Inchiriere" || s.atestat === "Șofer Închiriere"
@@ -318,7 +318,7 @@ return (
 
             {/* RĂSPUNSURI */}
             <div className="border-2 border-[#777777] rounded-[4px] bg-[#E2E2E2] px-3 py-2 h-auto">
-              <div className="space-y-3 text-[20px] md:text-[22px] text-black leading-relaxed [overflow-wrap:anywhere]">
+              <div className="space-y-3 text-[18px] md:text-[20px] text-black leading-relaxed [overflow-wrap:anywhere]">
                 {answers.map((a) => (
                   <label key={a.key} className="flex items-start gap-3">
                     <input

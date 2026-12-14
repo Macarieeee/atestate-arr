@@ -5,7 +5,7 @@ import romanianImage from "../assets/romania.png";
 import englishImage from "../assets/engleza.png";
 
 const titles: Record<string, string> = {
-  "ca-marfa": "CA Marfă",
+  "ca-marfa": "CPP / CPC Marfa",
   "sofer-taxi": "Șofer TAXI",
   "manager-taxi-inchiriere": "Manager TAXI / Închiriere",
   "sofer-inchiriere": "Șofer Închiriere",

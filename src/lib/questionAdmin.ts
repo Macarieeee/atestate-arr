@@ -4,7 +4,7 @@ import type { QuestionItem } from "../data/questionTypes";
 export const ADMIN_USER_ID = "ee76fecc-6cd2-4568-b73f-24276961ae14";
 export type AdminQuestion = QuestionItem & { revision: number };
 export const adminBanks = [
-  { category: "ca-marfa", language: "ro", title: "CA Marfă · Română" },
+  { category: "ca-marfa", language: "ro", title: "CPP / CPC Marfa · Română" },
   { category: "manager-taxi-inchiriere", language: "ro", title: "Manager TAXI / Închiriere · Română" },
   { category: "sofer-taxi", language: "ro", title: "Șofer TAXI · Română" },
   { category: "sofer-taxi", language: "en", title: "Șofer TAXI · Engleză" },

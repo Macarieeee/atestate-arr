@@ -7,7 +7,7 @@ const categories = [
   { title: "Manager TAXI / Închiriere", image: managerImage, key: "manager-taxi-inchiriere" },
   { title: "Șofer Închiriere", image: inchiriereImage, key: "sofer-inchiriere" },
   { title: "Șofer TAXI", image: taxiImage, key: "sofer-taxi" },
-  { title: "CA Marfă", image: caMarfaImage, key: "ca-marfa" },
+  { title: "CPP / CPC Marfa", image: caMarfaImage, key: "ca-marfa" },
 ];
 
 export default function Home() {

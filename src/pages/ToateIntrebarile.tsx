@@ -139,7 +139,7 @@ function LearningSession({ questions, initialIndex, title, onPosition, onConfigu
 
               {/* RĂSPUNSURI (umple restul, fără scroll) */}
               <div className="border border-[#bdbdbd] bg-white px-3 py-2 flex-1 shrink-0">
-                <div className="space-y-3 text-[20px] md:text-[22px] text-black leading-relaxed [overflow-wrap:anywhere]">
+                <div className="space-y-3 text-[18px] md:text-[20px] text-black leading-relaxed [overflow-wrap:anywhere]">
                   {q.answers.map((a) => (
                     <button
                       key={a.key}
