@@ -137,7 +137,7 @@ const [selectedQuestions] = useState(() => {
     [status]
   );
 
-  const complete = finished || remaining === 0 || secondsLeft === 0;
+  const complete = finished || wrongCount > TOTAL - config.passMark || remaining === 0 || secondsLeft === 0;
   const blocker = useBlocker(!complete);
 
   useEffect(() => {
@@ -318,7 +318,7 @@ return (
 
             {/* RĂSPUNSURI */}
             <div className="border-2 border-[#777777] rounded-[4px] bg-[#E2E2E2] px-3 py-2 h-auto">
-              <div className="space-y-3 text-[16px] md:text-[18px] text-black leading-relaxed [overflow-wrap:anywhere]">
+              <div className="space-y-3 text-[20px] md:text-[22px] text-black leading-relaxed [overflow-wrap:anywhere]">
                 {answers.map((a) => (
                   <label key={a.key} className="flex items-start gap-3">
                     <input
